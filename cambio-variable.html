@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cambio de variable (u) | GeoLab Integrales</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/contrib/auto-render.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>body{font-family:Inter,sans-serif}.math-input{font-family:'Fira Code',monospace}canvas{display:block;width:100%;height:100%}</style>
+</head>
+<body class="min-h-screen bg-slate-100 text-slate-800">
+<header class="sticky top-0 z-10 bg-slate-900 text-white shadow-md">
+  <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4">
+    <div><h1 class="text-xl font-bold">∫ GeoLab Integrales</h1><p class="text-sm text-slate-400">Método de cambio de variable (u)</p></div>
+    <a class="rounded-lg bg-slate-700 px-4 py-2 text-sm hover:bg-slate-600" href="./">Volver al GeoLab</a>
+  </div>
+</header>
+<main class="mx-auto max-w-7xl space-y-6 px-4 py-6">
+  <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-7">
+    <div class="mb-5 flex flex-col justify-between gap-4 border-b border-slate-100 pb-4 md:flex-row md:items-center">
+      <div><h2 class="text-xl font-bold text-slate-900">Método de Cambio de Variable ($u$)</h2><p class="mt-1 text-sm text-slate-500">Selecciona un ejemplo o introduce tu propio ejercicio y compara las integrales en x y u.</p></div>
+      <label class="flex items-center gap-2 text-sm font-semibold text-slate-600">Ejemplo:
+        <select id="preset" class="rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 font-medium" onchange="loadPreset()">
+          <option value="custom">Ejercicio personalizado</option>
+          <option value="0">∫ 2x(x² + 1)³ dx [x: 0 a 1]</option>
+          <option value="1">∫ 3x²(x³ + 2)² dx [x: 0 a 1]</option>
+          <option value="2">∫ (2x + 1)(x² + x)² dx [x: 0 a 2]</option>
+        </select>
+      </label>
+    </div>
+
+    <div class="mb-5 grid gap-4 rounded-xl border border-slate-100 bg-slate-50 p-4 md:grid-cols-2">
+      <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500">Función integrando $f(x)$
+        <input id="fx-input" class="math-input mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" value="2*x*(x^2+1)^3" placeholder="Ejemplo: 2*x*(x^2+1)^3">
+      </label>
+      <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500">Sustitución $u(x)$
+        <input id="u-input" class="math-input mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" value="x^2+1" placeholder="Ejemplo: x^2+1">
+      </label>
+      <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500">Integrando transformado $h(u)$
+        <input id="hu-input" class="math-input mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" value="u^3" placeholder="Ejemplo: u^3">
+      </label>
+      <label class="block text-xs font-semibold uppercase tracking-wide text-slate-500">Diferencial $du$ (para mostrar)
+        <input id="du-input" class="math-input mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200" value="2*x dx" placeholder="Ejemplo: 2*x dx">
+      </label>
+      <label class="block text-xs font-semibold text-slate-600">Límite inferior $x_a$
+        <input id="xa-input" type="number" step="any" value="0" class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+      </label>
+      <label class="block text-xs font-semibold text-slate-600">Límite superior $x_b$
+        <input id="xb-input" type="number" step="any" value="1" class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3 py-3 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200">
+      </label>
+    </div>
+    <div class="mb-5 flex flex-wrap items-center gap-3">
+      <button onclick="calculate()" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white shadow hover:bg-indigo-700"><i class="fa-solid fa-calculator mr-2"></i>Calcular y graficar</button>
+      <p class="text-xs text-slate-500">Escribe multiplicaciones con * y potencias con ^. Ej.: <code>3*x^2*(x^3+2)^2</code>.</p>
+    </div>
+    <p id="error" class="mb-4 hidden rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm text-rose-700" role="alert"></p>
+    <div id="limits" class="mb-6 rounded-xl border border-indigo-100 bg-indigo-50 p-4 text-center text-sm text-indigo-950"></div>
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold">1. Variable x: $\int_{x_a}^{x_b} f(x)\,dx$</h3><span id="x-result" class="rounded-md bg-indigo-100 px-2 py-1 font-mono text-sm font-bold text-indigo-800"></span></div><div class="h-72 overflow-hidden rounded-xl border border-slate-800 bg-slate-950"><canvas id="canvas-x"></canvas></div><p id="fx-label" class="mt-2 text-center text-sm text-slate-500"></p></div>
+      <div><div class="mb-2 flex flex-wrap items-center justify-between gap-2"><h3 class="font-bold">2. Variable u: $\int_{u(x_a)}^{u(x_b)} h(u)\,du$</h3><span id="u-result" class="rounded-md bg-emerald-100 px-2 py-1 font-mono text-sm font-bold text-emerald-800"></span></div><div class="h-72 overflow-hidden rounded-xl border border-slate-800 bg-slate-950"><canvas id="canvas-u"></canvas></div><p id="hu-label" class="mt-2 text-center text-sm text-slate-500"></p></div>
+    </div>
+    <div id="steps" class="mt-6 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7"></div>
+  </section>
+</main>
+<script>
+const presets=[
+ {fx:'2*x*(x^2+1)^3',u:'x^2+1',hu:'u^3',du:'2*x dx',xa:0,xb:1},
+ {fx:'3*x^2*(x^3+2)^2',u:'x^3+2',hu:'u^2',du:'3*x^2 dx',xa:0,xb:1},
+ {fx:'(2*x+1)*(x^2+x)^2',u:'x^2+x',hu:'u^2',du:'(2*x+1) dx',xa:0,xb:2}
+];
+function loadPreset(){const i=document.getElementById('preset').value;if(i==='custom')return;const p=presets[Number(i)];document.getElementById('fx-input').value=p.fx;document.getElementById('u-input').value=p.u;document.getElementById('hu-input').value=p.hu;document.getElementById('du-input').value=p.du;document.getElementById('xa-input').value=p.xa;document.getElementById('xb-input').value=p.xb;calculate();}
+function compile(expr,variable){const node=math.parse(expr);return value=>{const result=node.compile().evaluate({[variable]:value});if(typeof result!=='number'||!Number.isFinite(result))throw Error('La función no produce un valor numérico finito en el intervalo indicado.');return result;};}
+function integrate(f,a,b){const n=400,h=(b-a)/n;let sum=f(a)+f(b);for(let i=1;i<n;i++)sum+=(i%2===0?2:4)*f(a+i*h);return sum*h/3;}
+function draw(id,f,a,b,color){const canvas=document.getElementById(id),box=canvas.parentElement,ratio=window.devicePixelRatio||1;canvas.width=box.clientWidth*ratio;canvas.height=box.clientHeight*ratio;const ctx=canvas.getContext('2d');ctx.scale(ratio,ratio);const w=box.clientWidth,h=box.clientHeight;ctx.clearRect(0,0,w,h);let lo=Math.min(a,b),hi=Math.max(a,b);if(lo===hi){lo-=1;hi+=1;}const pad=(hi-lo)*.25||1,xmin=lo-pad,xmax=hi+pad;let ymin=0,ymax=0;for(let i=0;i<=200;i++){const y=f(xmin+(xmax-xmin)*i/200);ymin=Math.min(ymin,y);ymax=Math.max(ymax,y);}if(ymin===ymax){ymin-=1;ymax+=1;}const ypad=(ymax-ymin)*.12; ymin-=ypad;ymax+=ypad;const X=x=>(x-xmin)/(xmax-xmin)*w,Y=y=>h-(y-ymin)/(ymax-ymin)*h;ctx.strokeStyle='#334155';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,Y(0));ctx.lineTo(w,Y(0));ctx.stroke();ctx.fillStyle=color+'33';ctx.beginPath();ctx.moveTo(X(a),Y(0));for(let i=0;i<=200;i++){const x=a+(b-a)*i/200;ctx.lineTo(X(x),Y(f(x)));}ctx.lineTo(X(b),Y(0));ctx.closePath();ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=2.5;ctx.beginPath();for(let i=0;i<=200;i++){const x=xmin+(xmax-xmin)*i/200,y=f(x);if(i===0)ctx.moveTo(X(x),Y(y));else ctx.lineTo(X(x),Y(y));}ctx.stroke();}
+function calculate(){const error=document.getElementById('error');error.classList.add('hidden');try{const fxText=document.getElementById('fx-input').value.trim(),uText=document.getElementById('u-input').value.trim(),huText=document.getElementById('hu-input').value.trim(),duText=document.getElementById('du-input').value.trim(),xa=Number(document.getElementById('xa-input').value),xb=Number(document.getElementById('xb-input').value);if(!fxText||!uText||!huText||!duText||!Number.isFinite(xa)||!Number.isFinite(xb))throw Error('Completa las funciones, el diferencial y ambos límites.');const fx=compile(fxText,'x'),uf=compile(uText,'x'),hu=compile(huText,'u'),ua=uf(xa),ub=uf(xb),areaX=integrate(fx,xa,xb),areaU=integrate(hu,ua,ub);document.getElementById('x-result').textContent=`Integral en x = ${areaX.toFixed(4)}`;document.getElementById('u-result').textContent=`Integral en u = ${areaU.toFixed(4)}`;document.getElementById('fx-label').textContent=`f(x) = ${fxText}`;document.getElementById('hu-label').textContent=`h(u) = ${huText}; u = ${uText}`;document.getElementById('limits').innerHTML=`<strong>Cambio de límites:</strong><br>Si x = ${xa}, entonces u = (${uText}) = ${ua.toFixed(4)}<br>Si x = ${xb}, entonces u = (${uText}) = ${ub.toFixed(4)}`;draw('canvas-x',fx,xa,xb,'#818cf8');draw('canvas-u',hu,ua,ub,'#10b981');document.getElementById('steps').innerHTML=`<strong>Paso 1: Identificar la sustitución</strong><br>u = ${uText} &nbsp; ⇒ &nbsp; du = ${duText}<br><strong>Paso 2: Reescribir la integral</strong><br>∫<sub>${xa}</sub><sup>${xb}</sup> (${fxText}) dx = ∫<sub>${ua.toFixed(4)}</sub><sup>${ub.toFixed(4)}</sup> (${huText}) du<br><strong>Resultado:</strong> integral en x = ${areaX.toFixed(4)}; integral en u = ${areaU.toFixed(4)}. Para que el cambio sea válido, verifica que f(x)dx corresponda a h(u)du.`;renderMathInElement(document.querySelector('main'),{delimiters:[{left:'$',right:'$',display:false},{left:'$$',right:'$$',display:true}]});}catch(e){error.textContent=e.message||'No se pudo interpretar la expresión. Revisa la sintaxis.';error.classList.remove('hidden');}}
+['fx-input','u-input','hu-input','du-input','xa-input','xb-input'].forEach(id=>document.getElementById(id).addEventListener('keydown',e=>{if(e.key==='Enter')calculate();}));window.addEventListener('resize',()=>{if(document.getElementById('fx-input').value)calculate();});window.addEventListener('load',calculate);
+</script>
+</body>
+</html>
